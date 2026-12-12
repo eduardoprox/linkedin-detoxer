@@ -44,29 +44,63 @@
     return out;
   }
 
-  // Cabeçalho = primeiras linhas do post (quem postou, grau de conexão, "Promovido").
-  const headerLines = (post) =>
-    (post.innerText || '').slice(0, 700).split('\n').map((l) => l.trim()).filter(Boolean);
+  // Comentários não fazem parte do post: nome, selo #OpenToWork e grau de quem comentou
+  // não podem decidir se o post some.
+  const COMMENT_SELECTOR = [
+    '[componentkey*="li:comment:"]',
+    '.comments-comments-list',
+    '.comments-comment-item'
+  ].join(',');
 
-  function isFirstDegree(post) {
-    return headerLines(post).some((l) => /(?:^|[\s•·])(?:1º|1°|1ª|1st|1er)(?=\s|$)/.test(l));
+  // Documento inerte: copiar o post para cá não carrega imagens nem mexe na página.
+  const inertDoc = document.implementation.createHTMLDocument('');
+
+  // Trechos de texto do post, na ordem, sem os comentários.
+  function postTextParts(post) {
+    const clone = inertDoc.importNode(post, true);
+    clone.querySelectorAll(COMMENT_SELECTOR).forEach((el) => el.remove());
+    const parts = [];
+    const walker = inertDoc.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const t = node.nodeValue.replace(/\s+/g, ' ').trim();
+      if (t) parts.push(t);
+    }
+    return parts;
   }
 
-  function isSponsored(post) {
-    return headerLines(post).some((l) => /^(promovido|promoted|patrocinado|sponsored)(\s+(por|by)\b.*)?$/i.test(l));
+  // Cabeçalho = primeiros trechos do post (quem postou, grau de conexão, "Promoted").
+  function headerParts(parts) {
+    const out = [];
+    let size = 0;
+    for (const p of parts) {
+      out.push(p);
+      size += p.length;
+      if (size > 700) break;
+    }
+    return out;
+  }
+
+  function isFirstDegree(parts) {
+    return headerParts(parts).some((l) => /(?:^|[\s•·,])(?:1º|1°|1ª|1st|1er)(?=\s|$)/.test(l));
+  }
+
+  function isSponsored(parts) {
+    return headerParts(parts).some((l) => /^(promovido|promoted|patrocinado|sponsored)(\s+(por|by)\b.*)?$/i.test(l));
   }
 
   // Texto escrito pelo autor (sem botões e rótulos da interface, que estão no idioma do usuário).
-  function commentaryText(post) {
-    const parts = [];
+  function commentaryText(post, parts) {
+    const texts = [];
     for (const el of post.querySelectorAll(TEXT_SELECTOR)) {
       if (el.parentElement && el.parentElement.closest(TEXT_SELECTOR)) continue;
-      parts.push(el.innerText || el.textContent || '');
+      if (el.closest(COMMENT_SELECTOR)) continue;
+      texts.push(el.innerText || el.textContent || '');
     }
-    let text = parts.join('\n').trim();
+    let text = texts.join('\n').trim();
     if (!text) {
-      // Plano B: só linhas longas, para não contar "Curtir", "Comentar", "1 sem" etc.
-      text = (post.innerText || '').split('\n').filter((l) => l.trim().split(/\s+/).length >= 6).join('\n');
+      // Plano B: só trechos longos, para não contar "Curtir", "Comentar", "1 sem" etc.
+      text = parts.filter((l) => l.split(/\s+/).length >= 6).join('\n');
     }
     return text.replace(/…\s*(mais|see more|ver mais|more)\s*$/i, '');
   }
@@ -93,17 +127,19 @@
   }
 
   async function evaluate(post) {
-    if (settings.hideSponsored && isSponsored(post)) return 'sponsored';
+    const parts = postTextParts(post);
 
-    const firstDegree = isFirstDegree(post);
+    if (settings.hideSponsored && isSponsored(parts)) return 'sponsored';
+
+    const firstDegree = isFirstDegree(parts);
 
     if (settings.blockKeywords && (!firstDegree || settings.keywordsApplyToFirstDegree)) {
-      const kw = F.findKeyword(post.innerText || post.textContent, settings.keywords);
+      const kw = F.findKeyword(parts.join('\n'), settings.keywords);
       if (kw) return `mentions "${kw}"`;
     }
 
     if (settings.englishOnly && !(firstDegree && settings.exemptFirstDegree)) {
-      const lang = await classifyLanguage(commentaryText(post));
+      const lang = await classifyLanguage(commentaryText(post, parts));
       if (lang === 'other') return 'not in English';
       if (lang === 'unknown' && settings.hideUnknownLanguage) return 'language not detected';
     }

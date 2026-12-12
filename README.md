@@ -72,8 +72,10 @@ Settings sync across your Chrome profile.
 
 ## How it decides
 
+Only the post itself is analyzed. **Comments are ignored**, so a commenter's name, connection level or #OpenToWork badge never decides whether a post is hidden.
+
 1. **Sponsored:** looks for the *Promoted* or *Sponsored* label in the post header.
-2. **Keywords:** searches the whole post text, normalized (lowercase, no accents), matching whole words.
+2. **Keywords:** searches the post text (author header, text, shared content), normalized (lowercase, no accents), matching whole words. This includes the author's #OpenToWork badge.
 3. **Language:** reads only the author's text, not LinkedIn's buttons and labels. It counts common words in English and in other languages (Portuguese, Spanish, French, Italian and German), and checks for non-Latin scripts. Only when that is inconclusive does it fall back to Chrome's built-in language detector. When in doubt, the post stays visible.
 4. **Connection level:** reads the `• 1st` / `• 1º` badge next to the author's name. If a connection only liked or commented on someone else's post, the original author's level is what counts.
 
