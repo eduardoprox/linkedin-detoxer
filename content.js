@@ -52,15 +52,33 @@
     '.comments-comment-item'
   ].join(',');
 
-  // Documento inerte: copiar o post para cá não carrega imagens nem mexe na página.
-  const inertDoc = document.implementation.createHTMLDocument('');
+  // Texto só para leitores de tela (ex.: "Fulano, Open to work" do selo da foto).
+  // Não aparece na tela, então não deve decidir nada.
+  function isScreenReaderOnly(el, cache) {
+    if (!el) return false;
+    if (cache.has(el)) return cache.get(el);
+    const s = getComputedStyle(el);
+    const hidden =
+      s.clip === 'rect(0px, 0px, 0px, 0px)' ||
+      s.clipPath === 'inset(50%)' ||
+      (s.position === 'absolute' && parseFloat(s.width) <= 1 && parseFloat(s.height) <= 1);
+    cache.set(el, hidden);
+    return hidden;
+  }
 
-  // Trechos de texto do post, na ordem, sem os comentários.
+  // Trechos de texto VISÍVEL do post, na ordem, sem os comentários.
+  // Só lê a página; não altera nada.
   function postTextParts(post) {
-    const clone = inertDoc.importNode(post, true);
-    clone.querySelectorAll(COMMENT_SELECTOR).forEach((el) => el.remove());
     const parts = [];
-    const walker = inertDoc.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
+    const cache = new Map();
+    const walker = document.createTreeWalker(post, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const el = node.parentElement;
+        if (!el || el.closest(COMMENT_SELECTOR)) return NodeFilter.FILTER_REJECT;
+        if (isScreenReaderOnly(el, cache) || isScreenReaderOnly(el.parentElement, cache)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
     let node;
     while ((node = walker.nextNode())) {
       const t = node.nodeValue.replace(/\s+/g, ' ').trim();

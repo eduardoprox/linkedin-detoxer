@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "LinkedIn Detoxer",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Clean up your LinkedIn feed: keyword filters, sponsored post removal, English-only mode and rules per connection level.",
   "permissions": ["storage"],
   "icons": {
