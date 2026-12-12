@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>LinkedIn Detoxer</title>
+  <style>
+    body { width: 340px; margin: 0; padding: 14px 16px; font: 13px/1.45 system-ui, sans-serif; color: #1f1f1f; }
+    h1 { font-size: 15px; margin: 0 0 2px; display: flex; align-items: center; gap: 8px; }
+    .stats { color: #666; margin: 0 0 12px; }
+    fieldset { border: 0; border-top: 1px solid #e5e5e5; margin: 0; padding: 10px 0 6px; }
+    legend { font-weight: 600; padding: 0 0 4px; }
+    label { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0; cursor: pointer; }
+    label input { margin-top: 2px; }
+    .sub { margin-left: 22px; }
+    textarea { width: 100%; box-sizing: border-box; height: 150px; font: 12px/1.4 ui-monospace, monospace; resize: vertical; }
+    .hint { color: #666; font-size: 12px; margin: 2px 0 6px; }
+    .actions { display: flex; gap: 8px; justify-content: space-between; align-items: center; margin-top: 10px; }
+    button { font: inherit; padding: 6px 12px; border-radius: 16px; border: 1px solid #1f8f55; background: #fff; color: #1f8f55; cursor: pointer; }
+    button.primary { background: #1f8f55; color: #fff; }
+    #status { color: #057642; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1><img src="icons/icon32.png" alt="" width="20" height="20"> LinkedIn Detoxer</h1>
+  <p class="stats">Posts ocultos até agora: <strong id="total">0</strong></p>
+
+  <fieldset>
+    <label><input type="checkbox" id="enabled"> Filtro ligado</label>
+    <label><input type="radio" name="mode" value="collapse"> Mostrar uma faixa "post oculto" (dá para reabrir)</label>
+    <label><input type="radio" name="mode" value="remove"> Sumir com o post</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Idioma</legend>
+    <label><input type="checkbox" id="englishOnly"> Mostrar só posts em inglês</label>
+    <label class="sub"><input type="checkbox" id="exemptFirstDegree"> Exceto de conexões de 1º grau</label>
+    <label class="sub"><input type="checkbox" id="hideUnknownLanguage"> Esconder também posts com pouco texto (idioma não identificado)</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Conteúdo</legend>
+    <label><input type="checkbox" id="hideSponsored"> Esconder posts patrocinados</label>
+    <label><input type="checkbox" id="blockKeywords"> Esconder posts com estes termos</label>
+    <label class="sub"><input type="checkbox" id="keywordsApplyToFirstDegree"> Vale também para conexões de 1º grau</label>
+    <p class="hint">Um termo por linha. Acentos e maiúsculas são ignorados. Use * no fim para pegar variações (layoff* → layoffs).</p>
+    <textarea id="keywords" spellcheck="false"></textarea>
+  </fieldset>
+
+  <div class="actions">
+    <button id="reset" type="button">Restaurar termos padrão</button>
+    <span id="status"></span>
+    <button id="save" type="button" class="primary">Salvar</button>
+  </div>
+
+  <script src="filters.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

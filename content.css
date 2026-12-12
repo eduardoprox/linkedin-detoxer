@@ -1,0 +1,54 @@
+/* O post escondido continua no lugar (o scroll infinito do LinkedIn depende disso);
+   só o conteúdo some e o próprio card vira uma faixa. Nada é inserido no HTML. */
+
+[data-ltf-hidden="collapse"] > * {
+  display: none !important;
+}
+
+[data-ltf-hidden="collapse"] {
+  cursor: pointer !important;
+  background: #e8f1fb !important;          /* azul-claro */
+  border: 1px solid #cfe0f3 !important;
+  box-shadow: none !important;
+}
+
+[data-ltf-hidden="collapse"]::before {
+  content: "Hidden post · " attr(data-ltf-reason) "   —   click to show";
+  display: block;
+  padding: 10px 16px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #4a6a8a;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-ltf-hidden="collapse"]:hover {
+  background: #dcebfa !important;
+}
+
+[data-ltf-hidden="collapse"]:hover::before {
+  color: #0a66c2;
+}
+
+.theme--dark [data-ltf-hidden="collapse"] {
+  background: #1d2a38 !important;
+  border-color: #2c3e52 !important;
+}
+
+.theme--dark [data-ltf-hidden="collapse"]::before {
+  color: #9fb8d1;
+}
+
+/* Modo "sumir": fica com 1px invisível para o LinkedIn ainda enxergar o item. */
+[data-ltf-hidden="remove"] {
+  height: 1px !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  pointer-events: none !important;
+}
